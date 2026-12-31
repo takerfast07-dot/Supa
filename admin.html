@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09213d">
+<title>Trust Society | Admin</title>
+<style>
+:root{--navy:#09213d;--navy2:#12385f;--blue:#1768aa;--gold:#d6a447;--ink:#17283b;--muted:#687b8f;--line:#e2e9f0;--bg:#f3f6fa;--shadow:0 14px 40px rgba(9,33,61,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}
+.top{background:var(--navy);color:#fff;border-bottom:3px solid var(--gold);padding:17px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:900;letter-spacing:.06em}.brand small{display:block;color:#b9c9d8;font-size:9px;letter-spacing:.2em}
+.wrap{max-width:1240px;margin:auto;padding:24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.auth{max-width:440px;margin:7vh auto;padding:28px}.auth h1{margin:4px 0;color:var(--navy)}
+label{display:block;font-size:12px;font-weight:750;margin:13px 0 6px}
+input,textarea{width:100%;border:1px solid #d6e0e9;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink)}
+textarea{min-height:90px}
+.btn{border:0;border-radius:9px;background:var(--blue);color:#fff;padding:10px 15px;font-weight:750}
+.btn.ghost{background:#edf3f9;color:var(--navy)}.auth .btn{width:100%;margin-top:15px}
+.tabs{display:flex;gap:8px;margin:15px 0}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px}
+.tabs button.active{background:var(--blue);color:#fff}
+.notice{padding:12px 14px;border-radius:10px;background:#eef5fb;color:#31516f;font-size:12px;margin:12px 0}
+.warn{background:#fff5e4;color:#805b1c}
+.message{min-height:18px;color:#a43d3d;font-size:12px;margin-top:10px}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:1fr 1fr}
+.pagehead{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap;margin:6px 0 20px}
+.pagehead h1{margin:0;color:var(--navy);font-size:27px}
+.stat strong{display:block;font-size:25px;color:var(--navy);margin-top:5px}.stat span{color:var(--muted);font-size:12px}
+.balance{background:linear-gradient(125deg,var(--navy),var(--navy2));color:#fff;border:0}
+.balance .label{color:#c4d2df;font-size:12px}.balance .amount{font-size:32px;font-weight:850;margin:8px 0}.balance .sub{font-size:11px;color:#c4d2df}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:12px}
+th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#eef3f8;color:#425b72;font-size:10px;font-weight:800}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.footer{text-align:center;color:#8191a1;font-size:11px;padding:30px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.section-title{margin:0 0 12px;color:var(--navy);font-size:16px}
+@media(max-width:760px){.wrap{padding:15px}.top{padding:14px 16px}.stats,.two{grid-template-columns:1fr}.auth{margin:24px 14px;padding:22px}.pagehead h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">TRUST SOCIETY<small>ADMINISTRATION CONSOLE</small></div>
+  <div>
+    <span id="adminLabel" class="small">Administrator access</span>
+    <button id="signOut" class="btn ghost hidden">Sign out</button>
+  </div>
+</header>
+<main class="wrap">
+  <section id="authPanel" class="card auth">
+    <div class="brand" style="color:var(--navy)">ADMINISTRATOR ACCESS<small style="color:var(--muted)">SUPABASE AUTHENTICATION</small></div>
+    <h1>Sign in</h1>
+    <p class="muted">Use your registered administrator email and password. Your profile role is checked before the dashboard opens.</p>
+    <form id="loginForm">
+      <label for="email">Administrator email</label>
+      <input id="email" type="email" required autocomplete="username">
+      <label for="password">Password</label>
+      <input id="password" type="password" required autocomplete="current-password">
+      <button class="btn" id="loginBtn" type="submit">Sign in to admin</button>
+    </form>
+    <div id="message" class="message"></div>
+    <div class="notice warn">No browser-only passcode is used. Access is enforced by Supabase authentication and database RLS.</div>
+  </section>
+
+  <section id="adminPanel" class="hidden">
+    <div class="pagehead">
+      <div>
+        <div class="muted small">TRUST SOCIETY OPERATIONS</div>
+        <h1>Administration overview</h1>
+        <div id="adminEmail" class="muted small"></div>
+      </div>
+      <button id="reload" class="btn ghost">Refresh</button>
+    </div>
+    <div class="notice warn">Read-only administration view. Funding, balance edits, transaction approvals and reversals are disabled until secure server-side financial functions and audit logging are implemented.</div>
+    <div class="grid stats">
+      <div class="card stat"><span>Member profiles</span><strong id="mc">—</strong></div>
+      <div class="card stat"><span>Accounts</span><strong id="ac">—</strong></div>
+      <div class="card stat"><span>Transactions</span><strong id="tc">—</strong></div>
+    </div>
+    <section class="card" style="margin-top:16px">
+      <div class="row">
+        <h2 class="section-title">Members</h2>
+        <input id="search" placeholder="Search members" style="max-width:300px">
+      </div>
+      <div id="members" class="table-wrap empty">Loading…</div>
+    </section>
+    <div class="grid two" style="margin-top:16px">
+      <section class="card">
+        <h2 class="section-title">Accounts</h2>
+        <div id="accounts" class="table-wrap empty">Loading…</div>
+      </section>
+      <section class="card">
+        <h2 class="section-title">Recent transactions</h2>
+        <div id="transactions" class="table-wrap empty">Loading…</div>
+      </section>
+    </div>
+    <section class="card" style="margin-top:16px">
+      <h2 class="section-title">Support tickets</h2>
+      <div id="tickets" class="table-wrap empty">Loading…</div>
+    </section>
+  </section>
+</main>
+<div class="footer">Trust Society · Administrator access protected by Supabase</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+const sb = window.tsSupabase;
+const $ = s => document.querySelector(s);
+let rows = [];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+const money = (n, c = 'USD') => {
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: (c || 'USD').trim()
+    }).format(Number(n) || 0);
+  } catch {
+    return (Number(n) || 0).toFixed(2) + ' ' + c;
+  }
+};
+
+function show(email) {
+  $('#authPanel').classList.add('hidden');
+  $('#adminPanel').classList.remove('hidden');
+  $('#signOut').classList.remove('hidden');
+  $('#adminEmail').textContent = email;
+  $('#adminLabel').textContent = 'Authorized administrator';
+}
+
+async function verify(user) {
+  const r = await sb.from('profiles').select('email,role').eq('id', user.id).single();
+  if (r.error) throw r.error;
+  const role = String(r.data.role || '').toLowerCase();
+  if (!['admin', 'owner', 'super_admin', 'administrator'].includes(role)) {
+    throw new Error('This account does not have administrator permissions.');
+  }
+  return r.data;
+}
+
+async function load() {
+  const [m, a, t, s] = await Promise.all([
+    sb.from('profiles').select('id,client_id,email,role,full_name,created_at')
+      .order('created_at', { ascending: false }).limit(500),
+    sb.from('accounts').select('id,user_id,name,account_type,account_number,balance,available_balance,currency,status,created_at')
+      .order('created_at', { ascending: false }).limit(500),
+    sb.from('transactions').select('id,user_id,member_name,reference,description,category,account_name,tx_date,amount,status,currency,direction,created_at')
+      .order('created_at', { ascending: false }).limit(500),
+    sb.from('support_tickets').select('id,user_id,ticket_code,member_name,topic,message,status,created_at')
+      .order('created_at', { ascending: false }).limit(300)
+  ]);
+
+  for (const x of [m, a, t, s]) {
+    if (x.error) throw x.error;
+  }
+
+  rows = m.data || [];
+  const ac = a.data || [];
+  const tx = t.data || [];
+  const st = s.data || [];
+
+  $('#mc').textContent = rows.length;
+  $('#ac').textContent = ac.length;
+  $('#tc').textContent = tx.length;
+
+  renderMembers();
+
+  $('#accounts').innerHTML = ac.length
+    ? '<table><thead><tr><th>Account</th><th>Owner ID</th><th>Balance</th><th>Status</th></tr></thead><tbody>' +
+      ac.map(x => `<tr>
+        <td>${esc(x.name || x.account_type)}</td>
+        <td>${esc(x.user_id)}</td>
+        <td>${money(x.available_balance ?? x.balance, x.currency)}</td>
+        <td>${esc(x.status || '—')}</td>
+      </tr>`).join('') +
+      '</tbody></table>'
+    : '<div class="empty">No accounts.</div>';
+
+  $('#transactions').innerHTML = tx.length
+    ? '<table><thead><tr><th>Date</th><th>Details</th><th>Amount</th><th>Status</th></tr></thead><tbody>' +
+      tx.slice(0, 100).map(x => `<tr>
+        <td>${esc(x.tx_date || String(x.created_at || '').slice(0, 10))}</td>
+        <td>${esc(x.description || x.category || 'Transaction')}<div class="muted">${esc(x.reference || '')}</div></td>
+        <td>${money(x.amount, x.currency)}</td>
+        <td>${esc(x.status || '—')}</td>
+      </tr>`).join('') +
+      '</tbody></table>'
+    : '<div class="empty">No transactions.</div>';
+
+  $('#tickets').innerHTML = st.length
+    ? '<table><thead><tr><th>Ticket</th><th>Member</th><th>Topic</th><th>Status</th></tr></thead><tbody>' +
+      st.map(x => `<tr>
+        <td>${esc(x.ticket_code || x.id)}</td>
+        <td>${esc(x.member_name || x.user_id)}</td>
+        <td>${esc(x.topic)}<div class="muted">${esc(x.message)}</div></td>
+        <td>${esc(x.status)}</td>
+      </tr>`).join('') +
+      '</tbody></table>'
+    : '<div class="empty">No support tickets.</div>';
+}
+
+function renderMembers() {
+  const q = $('#search').value.trim().toLowerCase();
+  const v = rows.filter(x =>
+    [x.full_name, x.email, x.client_id, x.role].some(y =>
+      String(y || '').toLowerCase().includes(q)
+    )
+  );
+  $('#members').innerHTML = v.length
+    ? '<table><thead><tr><th>Member</th><th>Client ID</th><th>Role</th><th>Joined</th></tr></thead><tbody>' +
+      v.map(x => `<tr>
+        <td>${esc(x.full_name || x.email)}<div class="muted">${esc(x.email)}</div></td>
+        <td>${esc(x.client_id || '—')}</td>
+        <td>${esc(x.role || '—')}</td>
+        <td>${esc(String(x.created_at || '').slice(0, 10))}</td>
+      </tr>`).join('') +
+      '</tbody></table>'
+    : '<div class="empty">No matching members.</div>';
+}
+
+$('#search').oninput = renderMembers;
+
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  $('#loginBtn').disabled = true;
+  $('#message').textContent = 'Checking access…';
+  try {
+    const r = await sb.auth.signInWithPassword({
+      email: $('#email').value.trim().toLowerCase(),
+      password: $('#password').value
+    });
+    if (r.error) throw r.error;
+    const p = await verify(r.data.user);
+    show(p.email || r.data.user.email);
+    await load();
+  } catch (err) {
+    $('#message').textContent = err.message;
+    await sb.auth.signOut();
+  } finally {
+    $('#loginBtn').disabled = false;
+  }
+};
+
+$('#reload').onclick = () => load().catch(e => alert(e.message));
+
+$('#signOut').onclick = async () => {
+  await sb.auth.signOut();
+  location.reload();
+};
+
+(async () => {
+  if (!sb) {
+    $('#message').textContent = 'Supabase configuration did not load.';
+    return;
+  }
+  const r = await sb.auth.getSession();
+  if (r.data.session) {
+    try {
+      const p = await verify(r.data.session.user);
+      show(p.email || r.data.session.user.email);
+      await load();
+    } catch (e) {
+      $('#message').textContent = e.message;
+      await sb.auth.signOut();
+    }
+  }
+})();
+</script>
+</body>
+</html>
